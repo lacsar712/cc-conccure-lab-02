@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from db import audit, connect, now_iso
+from services.cure_gate import REASON_REST_ZERO, rested_demold_nos
 
 
 def list_items(limit: int = 200) -> list[dict[str, Any]]:
@@ -28,6 +29,9 @@ def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
         raise ValueError("pool_no不能为空")
     if data.get("demold_no") in (None, ""):
         raise ValueError("demold_no不能为空")
+    # 入池闸口：升正后只读「已静置」集合，未静置编号不得刷成可入池
+    if str(data["demold_no"]).strip() not in rested_demold_nos():
+        raise ValueError(REASON_REST_ZERO)
     if data.get("pool_c") in (None, ""):
         raise ValueError("pool_c不能为空")
     if data.get("status") in (None, ""):

@@ -7,6 +7,8 @@
     CU.renderTable(document.getElementById("data-table"), rows.items || [], ["id", "status", "note"]);
     const sum = await CU.get(api + "/summary");
     document.getElementById("summary-box").textContent = JSON.stringify(sum, null, 2);
+    const rest = await CU.get("/api/gate/rest");
+    document.getElementById("todo-out").textContent = JSON.stringify(rest.todo, null, 2);
   }
   function bind() {
     CU.wireChrome();

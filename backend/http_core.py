@@ -116,6 +116,16 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
         except PermissionError:
             return json_bytes({"error": "未登录"}, 401) + (None, None, None)
         return json_bytes(gate.snapshot(req.query.get("ref") or req.query.get("batch_no") or "")) + (None, None, None)
+    if method == "GET" and path == "/api/gate/rest":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        return json_bytes({
+            "progress": gate.rest_progress(),
+            "todo": gate.pool_todo(),
+            "reconcile": gate.rest_reconcile(),
+        }) + (None, None, None)
     if method == "GET" and path == "/api/gate/triage":
         try:
             require_login(req)
@@ -154,6 +164,19 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
             svc = import_module(f"services.{modname}")
             try:
                 item = svc.create_item(body or {}, u["username"])
+            except ValueError as e:
+                return json_bytes({"error": str(e)}, 400) + (None, None, None)
+            return json_bytes({"item": item}) + (None, None, None)
+        if path == base + "/assign" and method == "POST":
+            try:
+                u = require_write(req)
+            except PermissionError as e:
+                return json_bytes({"error": str(e)}, 403) + (None, None, None)
+            svc = import_module(f"services.{modname}")
+            if not hasattr(svc, "assign_number"):
+                return json_bytes({"error": "该工序无落号写口"}, 400) + (None, None, None)
+            try:
+                item = svc.assign_number(body or {}, u["username"])
             except ValueError as e:
                 return json_bytes({"error": str(e)}, 400) + (None, None, None)
             return json_bytes({"item": item}) + (None, None, None)

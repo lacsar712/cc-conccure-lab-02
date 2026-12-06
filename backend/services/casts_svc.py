@@ -7,16 +7,26 @@ from typing import Any
 from db import audit, connect, now_iso
 
 
+def _with_badge(row: dict[str, Any], demolded: set[str]) -> dict[str, Any]:
+    """已拆徽：仅当正式落号且静置计时器已拨动（联读 cure_gate）才挂徽。"""
+    out = dict(row)
+    out["demolded"] = str(out.get("cast_no") or "") in demolded
+    return out
+
+
 def list_items(limit: int = 200) -> list[dict[str, Any]]:
+    from services.cure_gate import demolded_cast_nos
     with connect() as conn:
         rows = conn.execute("SELECT * FROM cast_batch ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
-    return [dict(r) for r in rows]
+    demolded = demolded_cast_nos()
+    return [_with_badge(r, demolded) for r in rows]
 
 
 def get_item(item_id: int) -> dict[str, Any] | None:
+    from services.cure_gate import demolded_cast_nos
     with connect() as conn:
         r = conn.execute("SELECT * FROM cast_batch WHERE id=?", (item_id,)).fetchone()
-    return dict(r) if r else None
+    return _with_badge(r, demolded_cast_nos()) if r else None
 
 
 def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:

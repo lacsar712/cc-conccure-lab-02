@@ -31,6 +31,21 @@
       </form>
     </section>
     <section class="card">
+      <h2>落号（正式）</h2>
+      <p class="muted">落号写口一笔同时写下拆模正式行并拨动静置计时器；计时器未动则整笔回滚，拒因三面同一。</p>
+      <form id="assign-form" class="grid-form" data-write-only>
+        <label>demold_no<input name="demold_no" type="text" required /></label>
+        <label>cast_no<input name="cast_no" type="text" required /></label>
+        <label>mark_code<input name="mark_code" type="text" required /></label>
+        <label>note<input name="note" type="text" /></label>
+        <button type="submit" data-write-only>落号</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>静置进度 / 入池待办（联读）</h2>
+      <pre id="rest-out" class="mono">加载中…</pre>
+    </section>
+    <section class="card">
       <h2>工序汇总</h2>
       <pre id="summary-box" class="mono"></pre>
     </section>

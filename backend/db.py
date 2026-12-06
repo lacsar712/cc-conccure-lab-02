@@ -97,6 +97,30 @@ CREATE TABLE IF NOT EXISTS report_issue(
   created_at TEXT,
   updated_at TEXT
 );
+CREATE TABLE IF NOT EXISTS rest_timer(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  demold_no TEXT NOT NULL UNIQUE,
+  mark_code TEXT NOT NULL UNIQUE,
+  rest_start TEXT,
+  elapsed_h REAL NOT NULL DEFAULT 0,
+  status TEXT NOT NULL,
+  note TEXT,
+  actor TEXT,
+  created_at TEXT,
+  updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS demold_intent(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  intent_no TEXT NOT NULL,
+  demold_no TEXT NOT NULL,
+  cast_no TEXT NOT NULL,
+  mark_code TEXT NOT NULL,
+  status TEXT NOT NULL,
+  reject_reason TEXT,
+  actor TEXT,
+  created_at TEXT,
+  updated_at TEXT
+);
 CREATE TABLE IF NOT EXISTS users(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   username TEXT UNIQUE NOT NULL,
